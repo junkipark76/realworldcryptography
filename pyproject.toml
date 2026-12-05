@@ -1,4 +1,13 @@
 [tool.pytest.ini_options]
 testpaths = ["tests", "part1", "part2"]
 python_files = ["test_*.py"]
+pythonpath = [
+    "part1/ch02_hash_functions",
+    "part1/ch03_mac",
+    "part1/ch04_authenticated_encryption",
+    "part1/ch05_key_exchange",
+    "part1/ch06_asymmetric_hybrid_encryption",
+    "part1/ch07_signatures",
+    "part1/ch08_randomness_secrets",
+]
 addopts = "-q --import-mode=importlib"
