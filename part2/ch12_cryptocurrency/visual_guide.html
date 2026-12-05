@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그림으로 보는 암호화폐</title>
+<style>
+/* VOICE: 처음 보는 사람용 그림책. 글은 한 줄, 그림은 크게.
+   IDEA: 모두가 한 권씩 나눠 가진 장부. 블록 = 장부의 한 쪽.
+   PICTURE: 사슬처럼 이어진 블록. 직접 고치고 채굴해 보는 체인.
+   COLOUR and TYPE: 흰 바탕, 먹색, 버밀리언 한 가지 강조. 시스템 한글 글꼴(오프라인).
+   LAYOUT: 장마다 큰 그림 하나 + 한 줄 설명 + 조작 버튼. 600px 이하에서 세로로 쌓임.
+   재사용: 다른 장 페이지는 이 <style>과 .band/.lead/.fig/.btn 구성을 그대로 복사해 쓴다. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#121212);--ink:light-dark(#111418,#f2f2f0);--mute:light-dark(#5b6470,#a4abb4);
+  --line:light-dark(#d9dde2,#33383e);--card:light-dark(#f4f5f7,#1c1f23);
+  --acc:#ff4a1c;--ok:light-dark(#127a4a,#46c98b);--bad:light-dark(#d4300a,#ff6a45);--gold:light-dark(#c98a00,#ffc53d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Pretendard",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px);border-top:1px solid var(--line)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(36px,6vw,60px);line-height:1.05;margin:0 0 12px;text-wrap:balance;letter-spacing:-.02em}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 8px;text-wrap:balance;letter-spacing:-.01em}
+.num{color:var(--acc)}
+.lead{font-size:clamp(18px,2.2vw,22px);color:var(--mute);margin:0 0 24px;max-width:46em}
+.fig svg,.panel svg{display:block;width:100%;height:auto}
+.small{font-size:14px;color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:999px;font-size:15px}
+nav a:hover{background:var(--card)}
+.btn{font:inherit;font-size:16px;min-height:44px;padding:8px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible,input:focus-visible,.leaf:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,40px);align-items:start}
+.panel{background:var(--card);border-radius:18px;padding:clamp(16px,2.5vw,28px)}
+.panel h3{margin:0 0 6px;font-size:22px}
+/* 해시 */
+.hashbox{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.3fr);gap:20px;align-items:center}
+input[type=text]{font:inherit;font-size:20px;width:100%;padding:14px 16px;border:2px solid var(--ink);border-radius:12px;background:var(--bg);color:var(--ink)}
+.arrow{font-size:40px;color:var(--acc);font-weight:700;text-align:center}
+.print{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;aspect-ratio:2/1;max-width:420px}
+.print i{border-radius:6px;transition:background .25s}
+.hex{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;overflow-wrap:anywhere;color:var(--mute);margin-top:8px}
+/* 체인 */
+.chain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;position:relative}
+.blk{border:3px solid var(--ok);border-radius:18px;padding:16px;background:var(--bg);position:relative;transition:border-color .2s,background .2s}
+.blk.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 7%,var(--bg))}
+.blk:not(:last-child)::after{content:"";position:absolute;right:-31px;top:50%;width:28px;height:6px;background:var(--ok);border-radius:3px}
+.blk.badnext:not(:last-child)::after{background:var(--bad)}
+.blk .t{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:20px;margin-bottom:10px}
+.state{font-size:15px;padding:2px 10px;border-radius:999px;color:#fff;background:var(--ok)}
+.blk.bad .state{background:var(--bad)}
+.blk label{display:block;font-size:13px;color:var(--mute);margin-top:8px}
+.blk input{font-size:16px;padding:10px 12px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;overflow-wrap:anywhere;padding:6px 8px;background:var(--card);border-radius:8px}
+.mono b{color:var(--acc)}
+.blk .btn{width:100%;margin-top:12px}
+/* 머클 */
+.leaf{cursor:pointer}
+@media(max-width:820px){.chain{grid-template-columns:minmax(0,1fr)}.blk:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-31px;width:6px;height:28px;margin-left:-3px}}
+@media(max-width:600px){section .fig{overflow-x:auto;-webkit-overflow-scrolling:touch}section .fig svg{min-width:640px}.two,.hashbox{grid-template-columns:minmax(0,1fr)}.arrow{transform:rotate(90deg)}table{font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.print i{transition:none}}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
+.scrollx{overflow-x:auto}
+</style>
+</head>
+<body>
+
+<header class="band" style="border-top:0">
+  <div class="wrap">
+    <h1>그림으로 보는 암호화폐</h1>
+    <p class="lead">은행 없이, 모두가 같은 장부를 나눠 갖고 지키는 방법.</p>
+    <div class="fig">
+      <svg viewBox="0 0 1000 300" role="img" aria-label="세 개의 블록이 사슬로 이어져 있고, 각 블록 안에 거래가 들어 있다">
+        <defs>
+          <g id="blockShape">
+            <rect x="6" y="10" width="220" height="200" rx="22" fill="#000" opacity=".08"/>
+            <rect x="0" y="0" width="220" height="200" rx="22" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/>
+            <rect x="0" y="0" width="220" height="48" rx="22" fill="var(--ink)"/>
+            <rect x="0" y="26" width="220" height="22" fill="var(--ink)"/>
+            <rect x="22" y="72" width="176" height="18" rx="9" fill="var(--line)"/>
+            <rect x="22" y="104" width="140" height="18" rx="9" fill="var(--line)"/>
+            <rect x="22" y="136" width="160" height="18" rx="9" fill="var(--line)"/>
+          </g>
+          <g id="link">
+            <rect x="0" y="0" width="64" height="34" rx="17" fill="none" stroke="var(--acc)" stroke-width="8"/>
+          </g>
+        </defs>
+        <use href="#blockShape" x="20" y="50"/>
+        <use href="#blockShape" x="390" y="50"/>
+        <use href="#blockShape" x="760" y="50"/>
+        <use href="#link" x="232" y="133"/><use href="#link" x="290" y="133"/>
+        <use href="#link" x="602" y="133"/><use href="#link" x="660" y="133"/>
+        <g font-size="22" font-weight="700" fill="var(--bg)" text-anchor="middle">
+          <text x="130" y="83">블록 1</text><text x="500" y="83">블록 2</text><text x="870" y="83">블록 3</text>
+        </g>
+        <g font-size="18" fill="var(--mute)" text-anchor="middle">
+          <text x="130" y="285">거래 묶음</text><text x="500" y="285">거래 묶음</text><text x="870" y="285">거래 묶음</text>
+        </g>
+        <text x="325" y="120" text-anchor="middle" font-size="16" fill="var(--acc)" font-weight="700">앞 블록의 지문</text>
+        <text x="695" y="120" text-anchor="middle" font-size="16" fill="var(--acc)" font-weight="700">앞 블록의 지문</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<nav aria-label="목차"><div class="scroll">
+  <a href="#ledger">1 장부</a><a href="#hash">2 지문</a><a href="#sign">3 도장</a><a href="#chain">4 블록체인</a><a href="#merkle">5 머클 트리</a><a href="#double">6 이중 지불</a><a href="#longest">7 긴 체인</a><a href="#code">코드</a>
+</div></nav>
+
+<section class="band" id="ledger"><div class="wrap">
+  <h2><span class="num">1</span> 장부를 누가 갖고 있나</h2>
+  <p class="lead">은행은 장부를 혼자 갖는다. 암호화폐는 모두가 똑같은 장부를 한 권씩 갖는다.</p>
+  <div class="two">
+    <div class="panel"><h3>은행</h3>
+      <svg viewBox="0 0 400 300" role="img" aria-label="은행 하나에 모든 사람이 연결된 그림">
+        <g stroke="var(--line)" stroke-width="4">
+          <line x1="200" y1="150" x2="70" y2="60"/><line x1="200" y1="150" x2="330" y2="60"/>
+          <line x1="200" y1="150" x2="70" y2="240"/><line x1="200" y1="150" x2="330" y2="240"/>
+        </g>
+        <g fill="var(--mute)"><circle cx="70" cy="60" r="26"/><circle cx="330" cy="60" r="26"/><circle cx="70" cy="240" r="26"/><circle cx="330" cy="240" r="26"/></g>
+        <path d="M140 130 L200 92 L260 130 Z" fill="var(--ink)"/>
+        <rect x="148" y="130" width="104" height="70" fill="var(--ink)"/>
+        <rect x="178" y="148" width="44" height="36" rx="4" fill="var(--acc)"/>
+        <text x="200" y="230" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">장부 1권</text>
+      </svg>
+      <p class="small">은행이 틀리거나 막으면 끝.</p>
+    </div>
+    <div class="panel"><h3>암호화폐</h3>
+      <svg viewBox="0 0 400 300" role="img" aria-label="여러 사람이 서로 연결되고 각자 같은 장부를 가진 그림">
+        <g stroke="var(--line)" stroke-width="4">
+          <line x1="80" y1="70" x2="320" y2="70"/><line x1="80" y1="70" x2="80" y2="230"/><line x1="320" y1="70" x2="320" y2="230"/>
+          <line x1="80" y1="230" x2="320" y2="230"/><line x1="80" y1="70" x2="320" y2="230"/><line x1="320" y1="70" x2="80" y2="230"/>
+          <line x1="200" y1="150" x2="80" y2="70"/>
+        </g>
+        <defs><g id="node"><circle r="30" fill="var(--mute)"/><rect x="-14" y="-12" width="28" height="24" rx="3" fill="var(--acc)"/><line x1="0" y1="-12" x2="0" y2="12" stroke="#fff" stroke-width="2"/></g></defs>
+        <use href="#node" x="80" y="70"/><use href="#node" x="320" y="70"/><use href="#node" x="80" y="230"/><use href="#node" x="320" y="230"/><use href="#node" x="200" y="150"/>
+        <text x="200" y="290" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">모두가 같은 장부</text>
+      </svg>
+      <p class="small">한 명이 속여도 나머지가 안다.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="hash"><div class="wrap">
+  <h2><span class="num">2</span> 해시 = 데이터의 지문</h2>
+  <p class="lead">글자 하나만 바꿔도 지문이 완전히 달라진다. 지문만 보고 원래 글을 알아낼 수는 없다.</p>
+  <div class="hashbox">
+    <div><input type="text" id="hin" value="Alice → Bob 10코인" aria-label="해시할 글"><p class="small">직접 고쳐 보세요.</p></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div><div class="print" id="hprint" aria-hidden="true"></div><div class="hex" id="hhex"></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="sign"><div class="wrap">
+  <h2><span class="num">3</span> 서명 = 나만 찍을 수 있는 도장</h2>
+  <p class="lead">내 돈을 보내려면 내 비밀 열쇠로 도장을 찍는다. 누구나 공개 열쇠로 진짜인지 확인한다.</p>
+  <div class="fig"><svg viewBox="0 0 1000 300" id="sigsvg" role="img" aria-label="비밀 열쇠로 거래에 도장을 찍고, 공개 열쇠로 확인하는 그림">
+    <g id="keyL"><circle cx="110" cy="150" r="46" fill="none" stroke-width="18"/><rect x="150" y="141" width="110" height="18" rx="4"/><rect x="225" y="159" width="16" height="30"/><rect x="200" y="159" width="16" height="22"/></g>
+    <text x="170" y="245" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)" id="keyLabel">Alice의 비밀 열쇠</text>
+    <rect x="390" y="50" width="220" height="200" rx="14" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/>
+    <text x="500" y="100" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">Alice → Bob</text>
+    <text x="500" y="135" text-anchor="middle" font-size="22" fill="var(--ink)">10코인</text>
+    <circle cx="560" cy="200" r="34" fill="none" stroke-width="6" id="stamp"/>
+    <text x="560" y="208" text-anchor="middle" font-size="20" font-weight="700" id="stampT">서명</text>
+    <path d="M290 150 H370" stroke="var(--ink)" stroke-width="6" marker-end="url(#ah)"/>
+    <path d="M630 150 H710" stroke="var(--ink)" stroke-width="6" marker-end="url(#ah)"/>
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)"/></marker></defs>
+    <circle cx="840" cy="150" r="80" id="verdictC"/>
+    <path id="verdictP" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="840" y="270" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)" id="verdictT"></text>
+  </svg></div>
+  <div class="row">
+    <button class="btn pri" id="sigOk" aria-pressed="true">Alice 본인이 서명</button>
+    <button class="btn" id="sigBad" aria-pressed="false">Bob이 몰래 서명</button>
+  </div>
+</div></section>
+
+<section class="band" id="chain"><div class="wrap">
+  <h2><span class="num">4</span> 블록체인: 고치면 끊어진다</h2>
+  <p class="lead">각 블록은 앞 블록의 지문을 품는다. 지문이 <b class="num">000</b>으로 시작해야 유효하다. 그런 숫자(넌스)를 찾는 일이 <b>채굴</b>이다.</p>
+  <div class="chain" id="chainEl"></div>
+  <p class="small" style="margin-top:18px">해 보기: 블록 1의 거래 금액을 바꿔 보세요. 뒤 블록까지 전부 빨개집니다. 되살리려면 모든 블록을 다시 채굴해야 합니다.</p>
+</div></section>
+
+<section class="band" id="merkle"><div class="wrap">
+  <h2><span class="num">5</span> 머클 트리: 거래 8개를 지문 하나로</h2>
+  <p class="lead">거래 하나를 눌러 보세요. 그 거래가 블록 안에 있다는 증명에는 <b class="num" id="mcount">3</b>개의 지문만 있으면 된다.</p>
+  <div class="fig"><svg viewBox="0 0 1000 400" id="msvg" role="group" aria-label="머클 트리. 거래를 선택하면 증명 경로가 표시된다"></svg></div>
+  <div class="row small"><span style="color:var(--gold);font-weight:700">● 다시 계산하는 경로</span><span style="color:var(--acc);font-weight:700">● 증명으로 받는 지문</span></div>
+</div></section>
+
+<section class="band" id="double"><div class="wrap">
+  <h2><span class="num">6</span> 이중 지불: 같은 돈을 두 번 쓰기</h2>
+  <p class="lead">Alice가 가진 10코인을 Bob과 Carol에게 동시에 보내면? 장부에는 먼저 들어간 하나만 남는다.</p>
+  <div class="fig"><svg viewBox="0 0 1000 340" id="dsvg" role="img" aria-label="Alice가 같은 10코인을 Bob과 Carol에게 보냈지만 하나만 승인된다">
+    <circle cx="110" cy="170" r="60" fill="var(--mute)"/><text x="110" y="178" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">Alice</text>
+    <text x="110" y="262" text-anchor="middle" font-size="18" fill="var(--ink)">잔액 10</text>
+    <g id="txB"><rect x="260" y="50" width="250" height="70" rx="12" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><text x="385" y="93" text-anchor="middle" font-size="20" fill="var(--ink)">→ Bob 10 (번호 0)</text></g>
+    <g id="txC"><rect x="260" y="220" width="250" height="70" rx="12" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><text x="385" y="263" text-anchor="middle" font-size="20" fill="var(--ink)">→ Carol 10 (번호 0)</text></g>
+    <rect x="620" y="40" width="340" height="260" rx="20" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>
+    <text x="790" y="80" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)">장부</text>
+    <g id="dOk" opacity="0"><rect x="650" y="100" width="280" height="60" rx="10" fill="var(--ok)"/><text x="790" y="138" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">✓ Bob 10 기록</text></g>
+    <g id="dNo" opacity="0"><rect x="650" y="180" width="280" height="60" rx="10" fill="var(--bad)"/><text x="790" y="210" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">✗ Carol 거부</text><text x="790" y="232" text-anchor="middle" font-size="14" fill="#fff">번호 0은 이미 사용, 잔액 0</text></g>
+    <path d="M170 150 L255 90" stroke="var(--ink)" stroke-width="4"/><path d="M170 190 L255 250" stroke="var(--ink)" stroke-width="4"/>
+  </svg></div>
+  <div class="row"><button class="btn pri" id="dPlay">보내 보기</button><span class="small" id="dMsg">거래마다 순번(넌스)이 붙어 같은 거래를 두 번 쓸 수 없다.</span></div>
+</div></section>
+
+<section class="band" id="longest"><div class="wrap">
+  <h2><span class="num">7</span> 갈라지면? 일을 더 많이 한 쪽이 이긴다</h2>
+  <p class="lead">장부가 둘로 갈라지면 채굴이 더 많이 쌓인 긴 체인을 모두가 따른다. 과거를 고치려면 나머지 전부보다 빨리 채굴해야 한다.</p>
+  <div class="fig"><svg viewBox="0 0 1000 260" role="img" aria-label="갈라진 두 체인 중 긴 쪽이 채택된다">
+    <defs><g id="sb"><rect width="90" height="60" rx="12" stroke-width="4"/></g></defs>
+    <g fill="var(--bg)" stroke="var(--ok)">
+      <use href="#sb" x="20" y="100"/><use href="#sb" x="160" y="100"/>
+      <use href="#sb" x="320" y="30"/><use href="#sb" x="460" y="30"/><use href="#sb" x="600" y="30"/><use href="#sb" x="740" y="30"/>
+    </g>
+    <g fill="var(--bg)" stroke="var(--bad)" stroke-dasharray="8 6"><use href="#sb" x="320" y="170"/><use href="#sb" x="460" y="170"/></g>
+    <g stroke="var(--ok)" stroke-width="6"><line x1="110" y1="130" x2="160" y2="130"/><line x1="250" y1="120" x2="320" y2="65"/><line x1="410" y1="60" x2="460" y2="60"/><line x1="550" y1="60" x2="600" y2="60"/><line x1="690" y1="60" x2="740" y2="60"/></g>
+    <g stroke="var(--bad)" stroke-width="6" stroke-dasharray="8 6"><line x1="250" y1="140" x2="320" y2="195"/><line x1="410" y1="200" x2="460" y2="200"/></g>
+    <text x="880" y="68" font-size="22" font-weight="700" fill="var(--ok)">채택</text>
+    <text x="600" y="208" font-size="22" font-weight="700" fill="var(--bad)">버려짐</text>
+  </svg></div>
+</div></section>
+
+<section class="band" id="code"><div class="wrap">
+  <h2>코드에서 찾아보기</h2>
+  <p class="lead">그림 속 개념은 모두 <code>cryptocurrency.py</code>에 구현돼 있다.</p>
+  <div class="scrollx"><table>
+    <thead><tr><th>그림</th><th>함수</th><th>테스트</th></tr></thead>
+    <tbody>
+      <tr><td>2 지문</td><td><code>h</code> (이중 SHA-256)</td><td>모든 테스트의 바탕</td></tr>
+      <tr><td>3 도장</td><td><code>Wallet.pay</code>, <code>tx_valid_signature</code></td><td><code>test_forged_signature_rejected</code></td></tr>
+      <tr><td>4 채굴</td><td><code>mine</code>, <code>meets_target</code></td><td><code>test_proof_of_work_target</code></td></tr>
+      <tr><td>4 변조</td><td><code>Chain.validate</code></td><td><code>test_tampering_with_history_is_detected</code></td></tr>
+      <tr><td>5 머클</td><td><code>merkle_root</code>, <code>merkle_proof</code>, <code>merkle_verify</code></td><td><code>test_merkle_inclusion_proofs</code></td></tr>
+      <tr><td>6 이중 지불</td><td><code>Chain._apply</code> (잔액·nonce 검사)</td><td><code>test_double_spend_and_replay_rejected</code></td></tr>
+      <tr><td>7 긴 체인</td><td><code>Chain.work</code></td><td><code>test_longest_chain_has_more_work</code></td></tr>
+    </tbody>
+  </table></div>
+  <p class="small" style="margin-top:16px">이 페이지의 지문은 브라우저에서 실제 이중 SHA-256으로 계산합니다. 난이도 "000"(12비트)은 <code>Chain</code>의 기본 난이도와 같습니다.</p>
+</div></section>
+
+<script>
+{
+/* ---- SHA-256 (외부 라이브러리 없이) ---- */
+const K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+const W=new Uint32Array(64);
+function sha256(msg){
+  const l=msg.length,n=((l+9+63)>>6)<<6,b=new Uint8Array(n);b.set(msg);b[l]=0x80;
+  const dv=new DataView(b.buffer);dv.setUint32(n-4,l*8);dv.setUint32(n-8,Math.floor(l/0x20000000));
+  let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const r=(x,k)=>(x>>>k)|(x<<(32-k));
+  for(let o=0;o<n;o+=64){
+    for(let i=0;i<16;i++)W[i]=dv.getUint32(o+i*4);
+    for(let i=16;i<64;i++){const a=W[i-15],c=W[i-2];W[i]=(W[i-16]+(r(a,7)^r(a,18)^(a>>>3))+W[i-7]+(r(c,17)^r(c,19)^(c>>>10)))|0}
+    let[a,bb,c,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){
+      const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+W[i])|0;
+      const t2=((r(a,2)^r(a,13)^r(a,22))+((a&bb)^(a&c)^(bb&c)))|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0;
+    }
+    H=[H[0]+a,H[1]+bb,H[2]+c,H[3]+d,H[4]+e,H[5]+f,H[6]+g,H[7]+h].map(x=>x>>>0);
+  }
+  const out=new Uint8Array(32),ov=new DataView(out.buffer);H.forEach((x,i)=>ov.setUint32(i*4,x));return out;
+}
+const enc=new TextEncoder();
+const hd=s=>sha256(sha256(typeof s==="string"?enc.encode(s):s)); /* 이중 SHA-256 = 코드의 h() */
+const hex=u=>Array.from(u,x=>x.toString(16).padStart(2,"0")).join("");
+const $=id=>document.getElementById(id);
+
+/* ---- 2 지문 ---- */
+const hin=$("hin"),hprint=$("hprint"),hhex=$("hhex");
+hprint.innerHTML="<i></i>".repeat(16);
+function drawHash(){
+  const d=hd(hin.value);
+  [...hprint.children].forEach((c,i)=>{c.style.background=`hsl(${Math.round(d[i*2]/255*360)} ${55+d[i*2+1]%35}% ${38+d[i*2+1]%30}%)`});
+  hhex.textContent=hex(d);
+}
+hin.addEventListener("input",drawHash);drawHash();
+
+/* ---- 3 도장 ---- */
+function sig(ok){
+  const col=ok?"var(--ok)":"var(--bad)";
+  $("keyL").setAttribute("fill",ok?"var(--acc)":"var(--mute)");$("keyL").setAttribute("stroke",ok?"var(--acc)":"var(--mute)");
+  $("keyLabel").textContent=ok?"Alice의 비밀 열쇠":"Bob의 비밀 열쇠";
+  $("stamp").setAttribute("stroke",ok?"var(--acc)":"var(--mute)");$("stampT").setAttribute("fill",ok?"var(--acc)":"var(--mute)");
+  $("verdictC").setAttribute("fill",col);
+  $("verdictP").setAttribute("d",ok?"M800 152 L828 180 L882 120":"M810 120 L870 180 M870 120 L810 180");
+  $("verdictT").textContent=ok?"Alice 공개 열쇠로 확인: 진짜":"Alice 공개 열쇠로 확인: 가짜";
+  $("sigOk").className="btn"+(ok?" pri":"");$("sigBad").className="btn"+(ok?"":" pri");
+  $("sigOk").setAttribute("aria-pressed",ok);$("sigBad").setAttribute("aria-pressed",!ok);
+}
+$("sigOk").onclick=()=>sig(true);$("sigBad").onclick=()=>sig(false);sig(true);
+
+/* ---- 4 블록체인 ---- */
+const TARGET="000";
+const blocks=[{data:"채굴 보상 → Alice 50",nonce:0},{data:"Alice → Bob 10",nonce:0},{data:"Bob → Carol 3",nonce:0}];
+const hashOf=(prev,b)=>hex(hd(prev+"|"+b.data+"|"+b.nonce));
+function mineSync(prev,b){b.nonce=0;while(!hashOf(prev,b).startsWith(TARGET))b.nonce++}
+let prev="0".repeat(64);for(const b of blocks){mineSync(prev,b);prev=hashOf(prev,b)}
+const chainEl=$("chainEl");
+chainEl.innerHTML=blocks.map((b,i)=>`<div class="blk" id="b${i}">
+  <div class="t">블록 ${i+1}<span class="state" id="s${i}"></span></div>
+  <label for="d${i}">거래</label><input type="text" id="d${i}">
+  <label>앞 블록의 지문</label><div class="mono" id="p${i}"></div>
+  <label>넌스 (채굴로 찾은 숫자)</label><div class="mono" id="n${i}"></div>
+  <label>이 블록의 지문</label><div class="mono" id="h${i}"></div>
+  <button class="btn" id="m${i}">채굴하기</button></div>`).join("");
+blocks.forEach((b,i)=>{const inp=$("d"+i);inp.value=b.data;inp.addEventListener("input",()=>{b.data=inp.value;render()});$("m"+i).onclick=()=>mineAnim(i)});
+const fmt=hx=>hx.startsWith(TARGET)?`<b>${TARGET}</b>${hx.slice(3,20)}…`:`${hx.slice(0,20)}…`;
+function render(){
+  let p="0".repeat(64),broken=false;
+  blocks.forEach((b,i)=>{
+    const hx=hashOf(p,b),ok=hx.startsWith(TARGET)&&!broken;
+    if(!hx.startsWith(TARGET))broken=true;
+    $("p"+i).innerHTML=fmt(p);$("n"+i).textContent=b.nonce.toLocaleString();$("h"+i).innerHTML=fmt(hx);
+    $("b"+i).classList.toggle("bad",!ok);$("s"+i).textContent=ok?"유효":"깨짐";
+    $("b"+i).classList.toggle("badnext",broken);
+    p=hx;
+  });
+}
+let mining=false;
+function mineAnim(i){
+  if(mining)return;mining=true;
+  let p="0".repeat(64);for(let k=0;k<i;k++)p=hashOf(p,blocks[k]);
+  const b=blocks[i];b.nonce=0;const btn=$("m"+i);btn.disabled=true;
+  (function step(){
+    for(let k=0;k<150;k++){if(hashOf(p,b).startsWith(TARGET)){render();btn.disabled=false;btn.textContent="채굴하기";mining=false;return}b.nonce++}
+    btn.textContent=`찾는 중… ${b.nonce.toLocaleString()}번째`;render();requestAnimationFrame(step);
+  })();
+}
+render();
+
+/* ---- 5 머클 트리 (코드와 같은 0x00/0x01 접두어) ---- */
+const txs=["A→B 5","B→C 2","C→D 1","D→A 4","E→F 3","F→G 7","G→H 6","H→E 8"];
+const cat=(...a)=>{const o=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let k=0;for(const x of a){o.set(x,k);k+=x.length}return o};
+const levels=[txs.map(t=>hd(cat([0],enc.encode(t))))];
+while(levels.at(-1).length>1){const L=levels.at(-1),N=[];for(let i=0;i<L.length;i+=2)N.push(hd(cat([1],L[i],L[i+1])));levels.push(N)}
+const msvg=$("msvg");let sel=-1;
+function drawMerkle(){
+  const path=new Set(),proof=new Set();
+  if(sel>=0){let idx=sel;for(let lv=0;lv<levels.length;lv++){path.add(lv+":"+idx);if(lv<levels.length-1)proof.add(lv+":"+(idx^1));idx>>=1}}
+  const pos=(lv,i)=>{const n=levels[lv].length,w=1000/n;return[w*i+w/2,340-lv*95]};
+  let s="";
+  for(let lv=1;lv<levels.length;lv++)levels[lv].forEach((_,i)=>{const[x,y]=pos(lv,i);for(const c of[2*i,2*i+1]){const[cx,cy]=pos(lv-1,c);const on=path.has(lv+":"+i)&&path.has(lv-1+":"+c);s+=`<line x1="${x}" y1="${y+22}" x2="${cx}" y2="${cy-22}" stroke="${on?"var(--gold)":"var(--line)"}" stroke-width="${on?6:3}"/>`}});
+  levels.forEach((L,lv)=>L.forEach((d,i)=>{
+    const[x,y]=pos(lv,i),k=lv+":"+i,top=lv===levels.length-1;
+    const fill=path.has(k)?"var(--gold)":proof.has(k)?"var(--acc)":top?"var(--ink)":"var(--card)";
+    const tc=path.has(k)||proof.has(k)||top?"#fff":"var(--ink)";
+    const w=top?180:lv===0?108:120;
+    s+=`<g ${lv===0?`class="leaf" tabindex="0" role="button" aria-label="거래 ${txs[i]} 선택" data-i="${i}"`:""}><rect x="${x-w/2}" y="${y-22}" width="${w}" height="44" rx="10" fill="${fill}" stroke="var(--ink)" stroke-width="2"/>`+
+      `<text x="${x}" y="${y+6}" text-anchor="middle" font-size="${lv===0?16:15}" font-weight="700" fill="${tc}" ${top?"":""}>${top?"루트 "+hex(d).slice(0,6):lv===0?txs[i]:hex(d).slice(0,6)}</text></g>`;
+  }));
+  s+=`<text x="500" y="392" text-anchor="middle" font-size="15" fill="var(--mute)">맨 아래가 거래, 위로 갈수록 두 지문을 합친 지문</text>`;
+  msvg.innerHTML=s;
+}
+msvg.addEventListener("click",e=>{const g=e.target.closest(".leaf");if(g){sel=+g.dataset.i;drawMerkle()}});
+msvg.addEventListener("keydown",e=>{const g=e.target.closest(".leaf");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();sel=+g.dataset.i;drawMerkle();msvg.querySelector(`.leaf[data-i="${sel}"]`).focus()}});
+sel=2;drawMerkle();
+
+/* ---- 6 이중 지불 ---- */
+let dStep=0;
+$("dPlay").onclick=()=>{
+  dStep=(dStep+1)%3;
+  $("dOk").setAttribute("opacity",dStep>=1?1:0);$("dNo").setAttribute("opacity",dStep>=2?1:0);
+  $("dPlay").textContent=["보내 보기","Carol에게도 보내기","처음부터"][dStep];
+  $("dMsg").textContent=["거래마다 순번(넌스)이 붙어 같은 거래를 두 번 쓸 수 없다.","Bob 거래가 먼저 블록에 들어갔다.","같은 순번·부족한 잔액이라 거부됐다."][dStep];
+};
+}
+</script>
+</body>
+</html>

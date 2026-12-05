@@ -1,5 +1,7 @@
 # 12장 암호화폐
 
+> 처음 보는 분은 그림 설명부터: [`visual_guide.html`](visual_guide.html) (브라우저로 열기, 오프라인 동작). 해시·서명·채굴·변조·머클 증명·이중 지불을 직접 눌러 보며 이해할 수 있습니다.
+
 ## 핵심 개념
 - **분산 원장**: 서로 믿지 않는 참여자들이 같은 거래 기록에 합의하는 문제. 비잔틴 합의 문제의 한 형태다.
 - **서명된 거래**: 주소는 공개키(비트코인에서는 공개키의 해시)이고, 돈을 보내려면 개인키로 거래에 서명한다. nonce로 같은 거래의 재전송을 막는다.
@@ -10,6 +12,7 @@
 ## 파일
 | 파일 | 내용 |
 |---|---|
+| `visual_guide.html` | 입문자용 그림 설명 페이지. 블록 변조·채굴, 머클 증명 경로를 직접 조작해 본다. 지문은 브라우저에서 실제 이중 SHA-256으로 계산. |
 | `cryptocurrency.py` | 이중 SHA-256 `h`, `merkle_root`/`merkle_proof`/`merkle_verify`, Ed25519 `Wallet`과 `tx_valid_signature`, `Block`·`mine`·`meets_target`(PoW), `Chain`(잔액·nonce 검증, `validate`, 누적 작업량 `work`). |
 
 ## 테스트가 보여 주는 것
