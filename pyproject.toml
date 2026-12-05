@@ -9,5 +9,13 @@ pythonpath = [
     "part1/ch06_asymmetric_hybrid_encryption",
     "part1/ch07_signatures",
     "part1/ch08_randomness_secrets",
+    "part2/ch09_secure_transport",
+    "part2/ch10_e2ee",
+    "part2/ch11_user_authentication",
+    "part2/ch12_cryptocurrency",
+    "part2/ch13_hardware_cryptography",
+    "part2/ch14_post_quantum",
+    "part2/ch15_next_gen_crypto",
+    "part2/ch16_when_crypto_fails",
 ]
 addopts = "-q --import-mode=importlib"
